@@ -1,0 +1,90 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern,amsmath,booktabs}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\setlength{\textfloatsep}{8pt}\setlength{\intextsep}{8pt}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Análise Comparativa de Modelos de Linguagem Baseados em Transformers\par}
+\vspace{5pt}
+{\large Redes Neurais -- Novo Ensino Suplementar (NES)}\par
+\vspace{8pt}
+João Batista \qquad Eduardo Justo \qquad Pedro Marques
+\end{center}
+\smallskip
+\noindent\textbf{Resumo.} Este trabalho investiga o impacto da capacidade de modelos de linguagem baseados em Transformers. Foram implementados dois modelos, Adaminho e Adamão, treinados exclusivamente com textos da Wikipédia em português, sob a mesma exposição a tokens. O modelo maior apresentou aumento de 5,14 pontos percentuais na acurácia de validação e redução de aproximadamente 29\% na perplexidade. Os resultados indicam benefícios da ampliação da arquitetura nas condições experimentais adotadas.
+
+\section{Objetivo}
+Investigar o impacto da ampliação da capacidade de modelos de linguagem baseados em Transformers com \textit{self-attention}. Para isso, implementamos dois modelos, Adaminho e Adamão, com o objetivo de reproduzir, em escala reduzida, a estrutura do GPT-1 e do GPT-2. Mantivemos iguais o corpus, o tokenizador e a quantidade de tokens processados durante o treinamento, comparando o desempenho na previsão do próximo token em um conjunto de validação comum.
+
+\section{Metodologia}
+\textbf{Dados e pré-processamento.} Utilizamos o conjunto de dados \texttt{wikimedia/wikipedia},
+edição \texttt{20231101.pt}, disponibilizado no Hugging Face,
+composto por artigos da Wikipédia em português. A preparação
+dos dados foi dividida em duas etapas. Na primeira, foram
+selecionados até 200 mil artigos, descartando aqueles com
+500 caracteres ou menos. Desse conjunto, 500 artigos foram
+reservados para validação e até 50 mil foram utilizados para
+treinar um tokenizador com vocabulário de
+16 mil tokens. Na segunda etapa, foram coletados até 500 mil artigos distintos
+dos selecionados inicialmente, aplicando o mesmo critério de
+filtragem. Esses textos foram convertidos em sequências de
+identificadores inteiros pelo tokenizador previamente treinado,
+utilizando o marcador \texttt{<eos>} para delimitar cada artigo.
+As sequências resultantes foram armazenadas no arquivo
+\texttt{new\_train\_ids.npy}, utilizado como única fonte de
+dados para o treinamento de Adaminho e Adamão.
+
+\noindent\textbf{Arquitetura e treinamento.} Inspirados no GPT-1 e no GPT-2, ambos os modelos adotam uma estrutura Transformer \textit{decoder-only}, com embeddings aprendíveis de tokens e posições, blocos de \textit{multi-head self-attention} causal, conexões residuais, normalização de camadas e redes feed-forward com ativação GELU. A matriz de embeddings é reutilizada na projeção de saída (\textit{weight tying}). A normalização anterior às subcamadas segue a organização do GPT-2.
+\begin{table}[h!]
+\centering\small
+\caption{Comparação das arquiteturas implementadas com GPT-1 e GPT-2 Small.}\label{tab:arch}
+\begin{tabular}{lrrrr}\toprule
+Característica & Adaminho & Adamão & GPT-1 & GPT-2 Small\\\midrule
+Blocos Transformer & 8 & 12 & 12 & 12\\
+Cabeças de self-attention & 8 & 12 & 12 & 12\\
+Dimensão dos embeddings & 512 & 768 & 768 & 768\\
+Dimensão feed-forward & 2.048 & 3.072 & 3.072 & 3.072\\
+Janela de contexto & 256 & 256 & 512 & 1.024\\
+Vocabulário & 16.000 & 16.000 & 40.000 & 50.257\\
+Parâmetros (milhões) & 33,54 & 97,54 & $\sim$117 & $\sim$124\\\bottomrule
+\end{tabular}
+\end{table}
+Adamão apresenta a mesma profundidade, largura e número de cabeças que GPT-1 e GPT-2 Small, mas possui vocabulário e janela de contexto menores. Adaminho reduz também a profundidade e a largura da arquitetura.
+Os modelos foram inicializados sem pesos pré-treinados. O treinamento empregou previsão do próximo token, entropia cruzada categórica e AdamW, com lotes efetivos de 64 sequências. Foram contabilizados 50 mil passos nominais por modelo (50 épocas de mil passos), equivalentes a 819,2 milhões de tokens processados, incluindo reutilizações do corpus. A avaliação utilizou as mesmas sequências de validação para ambos os modelos, com entradas de 256 tokens e alvos deslocados em uma posição.
+
+\par
+\section{Resultados e discussão}
+A avaliação foi realizada com os pesos finais dos dois modelos, sem atualização dos parâmetros. A acurácia mede a proporção de posições em que o token de maior probabilidade coincide com o alvo. A perda $L$ corresponde à entropia cruzada média, e a perplexidade é calculada por $\mathrm{PPL}=\exp(L)$.
+\begin{table}[h!]
+\centering\small
+\caption{Resultados de validação dos modelos treinados.}
+\begin{tabular}{lrrr}\toprule
+Modelo & Perda & Acurácia & Perplexidade\\\midrule
+Adaminho & 3,0677 & 42,10\% & 21,49\\
+Adamão & \textbf{2,7251} & \textbf{47,24\%} & \textbf{15,26}\\\bottomrule
+\end{tabular}
+\end{table}
+Com aproximadamente 2,91 vezes mais parâmetros, Adamão obteve uma redução de 11,17\% na perda e de 29,01\% na perplexidade, além de um ganho de 5,14 pontos percentuais na acurácia. Esses resultados indicam melhor previsão probabilística dos tokens de validação sob a mesma exposição aos dados. A acurácia apresentou um ganho relativo de 12,22\%. A redução da perplexidade indica que o modelo maior atribuiu, em média geométrica, maior probabilidade aos tokens corretos. Como ambos os modelos compartilham o vocabulário e o conjunto de validação, as métricas são diretamente comparáveis. Entretanto, profundidade, largura e número de cabeças foram alterados simultaneamente, impossibilitando isolar seus efeitos. Interrupções e retomadas do treinamento também limitam o controle experimental. Sem medições confiáveis de tempo, não é possível comparar a eficiência computacional dos modelos.
+
+\section{Conclusão}
+Nas condições avaliadas, a ampliação da capacidade do Transformer melhorou todas as métricas de validação. O experimento evidencia o benefício da arquitetura maior para a modelagem autorregressiva do corpus utilizado, mas não estabelece uma lei geral de escala nem permite atribuir o ganho exclusivamente à \textit{self-attention}.
+
+\vspace{4pt}
+\noindent\textbf{Referências}\par
+{\footnotesize\noindent VASWANI, A. et al. \textit{Attention Is All You Need}. NeurIPS, 2017.\par
+\noindent RADFORD, A. et al. \textit{Improving Language Understanding by Generative Pre-Training}. OpenAI, 2018.\par
+\noindent RADFORD, A. et al. \textit{Language Models are Unsupervised Multitask Learners}. OpenAI, 2019.\par
+\noindent WIKIMEDIA. \textit{Wikipedia}, edição 20231101.pt. \url{https://huggingface.co/datasets/wikimedia/wikipedia}.\par}
+\end{document}
+
+
+
+

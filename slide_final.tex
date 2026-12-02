@@ -1,0 +1,493 @@
+\documentclass[aspectratio=169, 10pt]{beamer}
+
+\usepackage{fontspec}
+\usepackage[portuguese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{portuguese}
+\babelfont{rm}{Noto Sans}
+\babelfont{sf}{Noto Sans}
+\babelfont{tt}{Noto Sans Mono}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{graphicx}
+
+% Ajuste rigoroso das margens laterais para evitar qualquer corte
+\setbeamersize{text margin left=0.8cm, text margin right=0.8cm}
+
+% Paleta acadêmica sobria e limpa
+\definecolor{NavyPrimary}{HTML}{0F172A}
+\definecolor{AmberAccent}{HTML}{B45309}
+\definecolor{SlateText}{HTML}{1E293B}
+\definecolor{SlateMuted}{HTML}{475569}
+\definecolor{BgLight}{HTML}{F8FAFC}
+\definecolor{BorderLight}{HTML}{CBD5E1}
+
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamercolor{normal text}{fg=SlateText, bg=white}
+\setbeamercolor{frametitle}{fg=NavyPrimary, bg=white}
+\setbeamercolor{title}{fg=white, bg=NavyPrimary}
+\setbeamercolor{subtitle}{fg=BorderLight}
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{institute}{fg=AmberAccent}
+\setbeamercolor{item}{fg=AmberAccent}
+\setbeamercolor{block title}{fg=white, bg=NavyPrimary}
+\setbeamercolor{block body}{fg=SlateText, bg=BgLight}
+
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{title}{size=\Large, series=\bfseries}
+\setbeamerfont{subtitle}{size=\small}
+\setbeamerfont{footline}{size=\scriptsize}
+
+% Cabeçalho e Rodapé compactos
+\setbeamertemplate{frametitle}{
+  \vspace{0.25cm}
+  \insertframetitle
+  \par\vspace{0.1cm}
+  {\color{AmberAccent}\hrule height 1.2pt}
+  \vspace{-0.1cm}
+}
+
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.78\paperwidth,ht=2.2ex,dp=1ex,leftskip=0.8cm]{footline}%
+      \color{SlateMuted}Redes Neurais - Análise Comparativa de Transformers
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.22\paperwidth,ht=2.2ex,dp=1ex,rightskip=0.8cm]{footline}%
+      \hfill\color{SlateMuted}\insertframenumber{} / \inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+\title{Análise Comparativa de Modelos de Linguagem Baseados em Transformers}
+\subtitle{Impacto da Ampliação Arquitetural em Modelos Autorregressivos Treinados em Português}
+\author{João Batista \and Eduardo Justo \and Pedro Marques}
+\institute{Redes Neurais --- Novo Ensino Suplementar (NES)}
+\date{Apresentação Técnica}
+
+\begin{document}
+
+% ==============================================================================
+% SLIDE 1: CAPA
+% ==============================================================================
+{
+\setbeamercolor{background canvas}{bg=NavyPrimary}
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \vspace{0.4cm}
+  {\color{AmberAccent}\footnotesize\bfseries REDES NEURAIS --- NOVO ENSINO SUPLEMENTAR (NES)}
+  \par\vspace{0.15cm}
+  {\color{AmberAccent}\rule{1.8cm}{1.8pt}}
+  \par\vspace{0.5cm}
+  
+  {\color{white}\Large\bfseries Análise Comparativa de Modelos de Linguagem Baseados em Transformers\par}
+  \vspace{0.3cm}
+  {\color{BorderLight}\small Impacto da ampliação arquitetural em modelos autorregressivos treinados em português sob exposição controlada a tokens.\par}
+  
+  \vfill
+  {\color{SlateMuted}\hrule height 0.5pt}
+  \vspace{0.25cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.72\textwidth}
+      {\color{BorderLight}\scriptsize\bfseries AUTORES}\par\vspace{0.08cm}
+      {\color{white}\small\bfseries João Batista $\bullet$ Eduardo Justo $\bullet$ Pedro Marques}
+    \end{column}
+    \begin{column}{0.28\textwidth}
+      \raggedleft
+      \vspace{0.2cm}
+      {\color{BorderLight}\footnotesize Redes Neurais (NES)}
+    \end{column}
+  \end{columns}
+  \vspace{0.2cm}
+\end{frame}
+}
+
+% ==============================================================================
+% SLIDE 2: INTRODUÇÃO E OBJETIVO
+% ==============================================================================
+\begin{frame}{1. Introdução e Objetivo}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Problema de Pesquisa}
+        \vspace{0.1cm}
+        \small Investigar o impacto da ampliação da capacidade arquitetural de modelos de linguagem baseados em \textbf{Transformers} com \textit{self-attention} na previsão do próximo token.
+        \vspace{0.1cm}
+      \end{block}
+      \vspace{0.2cm}
+      {\footnotesize\color{SlateMuted}\textbf{Referência teórica:} VASWANI \textit{et al.} (2017); RADFORD \textit{et al.} (2018, 2019).}
+    \end{column}
+    
+    \begin{column}{0.52\textwidth}
+      \small\textbf{Diretrizes do Experimento:}
+      \vspace{0.15cm}
+      \begin{itemize}
+        \setlength\itemsep{0.22cm}
+        \item \textbf{Modelos implementados:} \textit{Adaminho} e \textit{Adamão}, reproduzindo em escala reduzida as estruturas GPT-1 e GPT-2.
+        \item \textbf{Controle experimental:} Corpus idêntico, mesmo tokenizador e exatamente o mesmo orçamento de tokens processados.
+        \item \textbf{Avaliação padronizada:} Desempenho comparado na previsão autorregressiva em conjunto de validação comum.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 3: FUNDAMENTAÇÃO TEÓRICA — ARQUITETURA TRANSFORMER
+% ==============================================================================
+\begin{frame}{2. Fundamentação: Arquitetura Transformer}
+  \small Proposta por Vaswani \textit{et al.} (2017), a arquitetura Transformer abandona recorrências (RNNs) e convoluções, baseando-se integralmente em mecanismos de atenção.
+  \vspace{0.2cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Componentes Principais (Decoder-Only)}
+        \footnotesize
+        \begin{itemize}
+          \setlength\itemsep{0.15cm}
+          \item \textbf{Embeddings Aprendíveis:} Mapeamento de tokens e codificação posicional (\textit{Positional Embeddings}).
+          \item \textbf{Multi-Head Self-Attention Causal:} Captura dependências contextuais respeitando a ordem temporal.
+          \item \textbf{Redes Feed-Forward (FFN):} Transformações não lineares ponto a ponto com ativação GELU.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Estabilidade e Otimização}
+        \footnotesize
+        \begin{itemize}
+          \setlength\itemsep{0.15cm}
+          \item \textbf{Conexões Residuais:} Facilitam o fluxo de gradientes em redes profundas.
+          \item \textbf{Pre-Layer Normalization:} Normalização aplicada antes das subcamadas (padrão GPT-2).
+          \item \textbf{Weight Tying:} Reutilização da matriz de embeddings na camada de projeção final.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 4: ESTRUTURA DO TRANSFORMER VS. DECODER-ONLY
+% ==============================================================================
+\begin{frame}{2. Fundamentação: Estrutura do Transformer e GPT}
+  \begin{columns}[c, onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \includegraphics[width=\linewidth, height=0.68\textheight, keepaspectratio]{trasnformer.png}
+    \end{column}
+
+    \begin{column}{0.41\textwidth}
+      \small\textbf{Transformer Original vs. GPT}
+      \vspace{0.15cm}
+      \footnotesize
+      \begin{itemize}
+        \setlength\itemsep{0.18cm}
+        \item \textbf{Estrutura completa:} A figura ao lado ilustra a arquitetura original com \textit{Encoder} e \textit{Decoder} (voltada originalmente a tarefas \textit{sequence-to-sequence}).
+        \item \textbf{Foco em \textit{Decoder-Only}:} A família GPT — e os modelos \textit{Adaminho} e \textit{Adamão} — dispensa o \textit{Encoder} e utiliza apenas blocos \textit{decoder-only} com atenção causal para previsão do próximo token.
+        \item \textbf{Impacto prático:} Mantém o foco autorregressivo sobre o contexto anterior sem necessidade de codificar uma sequência fonte separada.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 5: FUNDAMENTAÇÃO TEÓRICA — SELF-ATTENTION
+% ==============================================================================
+\begin{frame}{2. Fundamentação: Mecanismo de Self-Attention}
+  \small O \textit{Self-Attention} permite que cada token pondere a relevância de todos os tokens anteriores na janela de contexto para construir sua representação.
+  \vspace{0.18cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \begin{block}{Scaled Dot-Product Attention}
+        \footnotesize
+        A partir das projeções \textit{Query} ($Q$), \textit{Key} ($K$) e \textit{Value} ($V$) de dimensão $d_k$:
+        \[
+          \text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}} + M\right)V
+        \]
+        {\scriptsize Onde $M$ é a máscara causal ($-\infty$ para posições futuras) que impede vazamento de informação.}
+      \end{block}
+    \end{column}
+    
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Multi-Head Attention}
+        \footnotesize
+        Múltiplas cabeças projetam $Q, K, V$ em subespaços distintos em paralelo:
+        \[
+          \text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_h)W^O
+        \]
+        {\scriptsize Permite capturar relações sintáticas e semânticas simultaneamente em diferentes escalas.}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 6: PRÉ-PROCESSAMENTO — ETAPA 1
+% ==============================================================================
+\begin{frame}{3. Metodologia: Pré-processamento (Etapa 1)}
+  \small\textbf{Fonte de dados:} Conjunto \texttt{wikimedia/wikipedia} (edição \texttt{20231101.pt}), composto por artigos da Wikipédia em língua portuguesa (Hugging Face).
+  \vspace{0.25cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \begin{block}{1. Coleta Inicial}
+        \vspace{0.1cm}
+        \footnotesize Seleção de até \textbf{200 mil artigos} brutos da edição em português para composição inicial.
+        \vspace{0.1cm}
+      \end{block}
+    \end{column}
+    
+    \begin{column}{0.31\textwidth}
+      \begin{block}{2. Filtragem e Validação}
+        \vspace{0.1cm}
+        \footnotesize Descarte de textos com $\le 500$ caracteres. Reserva de \textbf{500 artigos} para validação.
+        \vspace{0.1cm}
+      \end{block}
+    \end{column}
+    
+    \begin{column}{0.31\textwidth}
+      \begin{block}{3. Tokenizador}
+        \vspace{0.1cm}
+        \footnotesize Treinamento com até \textbf{50 mil artigos}, definindo vocabulário de \textbf{16.000 tokens}.
+        \vspace{0.1cm}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 7: PRÉ-PROCESSAMENTO — ETAPA 2
+% ==============================================================================
+\begin{frame}{3. Metodologia: Pré-processamento (Etapa 2)}
+  \small Após a construção do vocabulário, preparou-se o conjunto exclusivo de treinamento autorregressivo:
+  \vspace{0.25cm}
+  \small
+  \begin{itemize}
+    \setlength\itemsep{0.28cm}
+    \item \textbf{Coleta disjunta:} Seleção de até \textbf{500 mil artigos distintos} dos utilizados na Etapa 1, mantendo o filtro mínimo $> 500$ caracteres.
+    \item \textbf{Codificação e delimitação:} Conversão dos textos em sequências de identificadores inteiros, inserindo o marcador especial \texttt{<eos>} ao final de cada artigo.
+    \item \textbf{Armazenamento unificado:} Persistência no arquivo binário \texttt{new\_train\_ids.npy}, utilizado como fonte única de dados para ambos os modelos.
+  \end{itemize}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 8: ARQUITETURA COMPARATIVA (TABELA 1)
+% ==============================================================================
+\begin{frame}{4. Arquitetura Comparativa dos Modelos}
+  {\footnotesize\color{SlateMuted}Tabela 1 --- Comparação das arquiteturas implementadas com GPT-1 e GPT-2 Small.}
+  \vspace{0.1cm}
+  \begin{table}
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{7pt}
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabularx}{\textwidth}{Xcccc}
+      \toprule
+      \textbf{Característica} & \textbf{Adaminho} & \textbf{\color{AmberAccent}Adamão} & \textbf{GPT-1} & \textbf{GPT-2 Small} \\
+      \midrule
+      Blocos Transformer & 8 & \textbf{\color{AmberAccent}12} & 12 & 12 \\
+      Cabeças de \textit{self-attention} & 8 & \textbf{\color{AmberAccent}12} & 12 & 12 \\
+      Dimensão dos embeddings & 512 & \textbf{\color{AmberAccent}768} & 768 & 768 \\
+      Dimensão feed-forward & 2.048 & \textbf{\color{AmberAccent}3.072} & 3.072 & 3.072 \\
+      Janela de contexto & 256 & \textbf{\color{AmberAccent}256} & 512 & 1.024 \\
+      Vocabulário & 16.000 & \textbf{\color{AmberAccent}16.000} & 40.000 & 50.257 \\
+      \midrule
+      \textbf{Parâmetros (milhões)} & \textbf{33,54} & \textbf{\color{AmberAccent}97,54} & \textbf{$\sim$117} & \textbf{$\sim$124} \\
+      \bottomrule
+    \end{tabularx}
+  \end{table}
+  {\scriptsize\color{SlateMuted}Fonte: Elaborada pelos autores com base em Radford \textit{et al.} (2018, 2019).}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 9: PROTOCOLO DE TREINAMENTO
+% ==============================================================================
+\begin{frame}{4. Protocolo Experimental de Treinamento}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Configuração de Otimização}
+        \footnotesize
+        \begin{itemize}
+          \setlength\itemsep{0.18cm}
+          \item \textbf{Inicialização:} Pesos aleatórios (treinamento integralmente do zero).
+          \item \textbf{Função objetivo:} Previsão do próximo token via entropia cruzada categórica.
+          \item \textbf{Otimizador:} AdamW com lotes efetivos de \textbf{64 sequências}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Exposição e Avaliação}
+        \footnotesize
+        \begin{itemize}
+          \setlength\itemsep{0.18cm}
+          \item \textbf{Orçamento de treino:} 50 mil passos nominais (50 épocas de 1.000 passos).
+          \item \textbf{Volume total:} \textbf{819,2 milhões de tokens} processados por modelo.
+          \item \textbf{Validação:} Sequências fixas de 256 tokens com alvos deslocados em 1 posição.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 10: TESTES E RESULTADOS (TABELA 2)
+% ==============================================================================
+\begin{frame}{5. Testes e Resultados na Validação}
+  {\footnotesize\color{SlateMuted}Tabela 2 --- Resultados de validação dos modelos treinados (sem atualização de pesos).}
+  \vspace{0.12cm}
+  \begin{table}
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\textwidth}{Xcccc}
+      \toprule
+      \textbf{Modelo} & \textbf{Parâmetros} & \textbf{Perda ($L$)} & \textbf{Acurácia} & \textbf{Perplexidade ($PPL$)} \\
+      \midrule
+      Adaminho & 33,54 M & 3,0677 & 42,10\% & 21,49 \\
+      \textbf{\color{AmberAccent}Adamão} & \textbf{97,54 M} & \textbf{\color{AmberAccent}2,7251} & \textbf{\color{AmberAccent}47,24\%} & \textbf{\color{AmberAccent}15,26} \\
+      \midrule
+      \textbf{Variação Relativa} & \textbf{2,91$\times$} & \textbf{$-11,17\%$} & \textbf{$+5,14$ p.p. ($+12,22\%$)} & \textbf{$-29,01\%$} \\
+      \bottomrule
+    \end{tabularx}
+  \end{table}
+  \vspace{0.15cm}
+  \begin{block}{Métrica de Perplexidade}
+    \footnotesize A perda $L$ corresponde à entropia cruzada média e a perplexidade é definida por $PPL = \exp(L)$, refletindo a incerteza geométrica média na previsão do próximo token.
+  \end{block}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 11: DISCUSSÃO E APLICAÇÕES
+% ==============================================================================
+\begin{frame}{6. Discussão, Limitações e Aplicações}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \small\textbf{\color{NavyPrimary}Limitações Metodológicas}
+      \vspace{0.12cm}
+      \footnotesize
+      \begin{itemize}
+        \setlength\itemsep{0.16cm}
+        \item \textbf{Variáveis acopladas:} Profundidade, largura e número de cabeças foram ampliados simultaneamente.
+        \item \textbf{Controle de execução:} Interrupções e retomadas durante o ciclo de treinamento.
+        \item \textbf{Eficiência computacional:} Ausência de medições padronizadas de tempo de treino.
+      \end{itemize}
+    \end{column}
+    
+    \begin{column}{0.48\textwidth}
+      \small\textbf{\color{AmberAccent}Aplicações Práticas (Decoder-Only e Texto)}
+      \vspace{0.12cm}
+      \footnotesize
+      \begin{itemize}
+        \setlength\itemsep{0.16cm}
+        \item \textbf{Modelos atuais vs. puramente textuais:} LLMs modernos (como a família GPT) vão além da previsão textual pura ao se integrarem a codificadores visuais/multimodais e ferramentas.
+        \item \textbf{Aplicações reais:} Assistentes conversacionais, geração e revisão de código, síntese documental, tradução e agentes com uso de contexto longo.
+        \item \textbf{Base compacta em PT:} Modelos enxutos como \textit{Adaminho} e \textit{Adamão} servem de base para autocompletar e estudos de escala.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 12: VISION TRANSFORMER (ViT) E CONEXÃO MULTIMODAL
+% ==============================================================================
+\begin{frame}{6. Discussão: Vision Transformer (ViT) e Multimodalidade}
+  \begin{columns}[c, onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \centering
+      \includegraphics[width=\linewidth, height=0.66\textheight, keepaspectratio]{vit.png}
+    \end{column}
+
+    \begin{column}{0.50\textwidth}
+      \small\textbf{Vision Transformer (ViT)}
+      \vspace{0.1cm}
+      \footnotesize
+      \begin{itemize}
+        \setlength\itemsep{0.13cm}
+        \item \textbf{Como funciona:} Divide a imagem em \textit{patches}, aplica projeção linear e \textit{position embedding}, adiciona token \texttt{[class]} e processa via \textit{Transformer Encoder} + \textit{MLP Head}.
+        \item \textbf{Aplicações do ViT:} Classificação de imagens, detecção/segmentação visual, inspeção industrial, imagem médica e extração de representações visuais.
+        \item \textbf{Ligação com \textit{Decoder-Only}:} Enquanto modelos puramente textuais operam só sobre tokens de linguagem, arquiteturas estilo ViT convertem sinais visuais em tokens/embeddings que alimentam modelos \textit{decoder-only} multimodais atuais.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 13: PROCESSAMENTO CONJUNTO DE IMAGEM E TEXTO
+% ==============================================================================
+\begin{frame}{6. Discussão: Processamento Conjunto de Imagem e Texto}
+  \small Para processar imagem e texto ao mesmo tempo, modelos multimodais atuais transformam ambos em \textbf{tokens no mesmo espaço de representação}:
+  \vspace{0.2cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Unificação em Sequência}
+        \footnotesize
+        \begin{itemize}
+          \setlength\itemsep{0.15cm}
+          \item \textbf{Tokens visuais + tokens de texto:} A imagem vira uma sequência de \textit{embeddings} visuais (via codificador/ViT + projeção) e é concatenada aos tokens do texto.
+          \item \textbf{Janela única:} O modelo lê tudo como uma sequência contínua (\textit{prompt} + contexto visual).
+        \end{itemize}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{block}{2. Atenção Cruzada Entre Modalidades}
+        \footnotesize
+        \begin{itemize}
+          \setlength\itemsep{0.15cm}
+          \item \textbf{Self-attention conjunta:} A atenção permite que palavras atendam a regiões da imagem e que tokens visuais interajam com o texto.
+          \item \textbf{Geração unificada:} O \textit{decoder-only} prevê o próximo token textual condicionado tanto à pergunta quanto ao conteúdo visual.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.2cm}
+  {\footnotesize\textbf{Em síntese:} O ViT extrai os sinais visuais, mas é a sequência unificada com atenção conjunta que permite ``cruzar'' imagem e texto na resposta.}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 14: CONCLUSÃO E REFERÊNCIAS
+% ==============================================================================
+\begin{frame}{7. Conclusão e Referências}
+  \begin{block}{Conclusão}
+    \footnotesize Nas condições experimentais avaliadas, a ampliação da capacidade do Transformer (Adamão) promoveu ganhos consistentes em todas as métricas de validação sob o mesmo orçamento de tokens, evidenciando o benefício da arquitetura maior para a modelagem autorregressiva em português.
+  \end{block}
+  \vspace{0.15cm}
+  \textbf{\footnotesize Referências:}
+  \vspace{0.08cm}
+  {\scriptsize
+  \begin{itemize}
+    \setlength\itemsep{0.1cm}
+    \item RADFORD, A. \textit{et al.} \textbf{Improving Language Understanding by Generative Pre-Training}. OpenAI, 2018.
+    \item RADFORD, A. \textit{et al.} \textbf{Language Models are Unsupervised Multitask Learners}. OpenAI, 2019.
+    \item VASWANI, A. \textit{et al.} Attention Is All You Need. In: \textbf{Advances in Neural Information Processing Systems (NeurIPS)}, 2017.
+    \item WIKIMEDIA. \textbf{Wikipedia, edição 20231101.pt}. Disponível em: \url{https://huggingface.co/datasets/wikimedia/wikipedia}.
+  \end{itemize}
+  }
+\end{frame}
+
+% ==============================================================================
+% SLIDE 15: AGRADECIMENTO E DÚVIDAS
+% ==============================================================================
+{
+\setbeamercolor{background canvas}{bg=NavyPrimary}
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \centering
+  \vspace{0.6cm}
+  {\color{AmberAccent}\footnotesize\bfseries REDES NEURAIS --- NOVO ENSINO SUPLEMENTAR (NES)}
+  \par\vspace{0.35cm}
+  {\color{white}\Huge\bfseries Obrigado Pela Atenção!\par}
+  \vspace{0.35cm}
+  {\color{BorderLight}\Large Alguma Dúvida?\par}
+  \vspace{0.6cm}
+  {\color{BorderLight}\normalsize João Batista $\bullet$ Eduardo Justo $\bullet$ Pedro Marques\par}
+\end{frame}
+}
+
+\end{document}
